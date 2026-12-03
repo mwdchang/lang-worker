@@ -1,8 +1,8 @@
-import { loadPyodide } from 'pyodide';
+import { loadPyodide, version } from 'pyodide';
 
 // See https://github.com/pyodide/pyodide/releases
 const pyodide = await loadPyodide({
-  indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.28.0/full'
+  indexURL: `https://cdn.jsdelivr.net/pyodide/v${version}/full`
 });
 await pyodide.loadPackage(['sympy', 'numpy', 'pandas']);
 self.postMessage('initialized');

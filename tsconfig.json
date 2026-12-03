@@ -2,10 +2,11 @@
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
-    "moduleResolution": "Node",
+    "moduleResolution": "bundler",
     "lib": ["DOM", "ESNext"],
     "esModuleInterop": true,
     "strict": true,
+    "skipLibCheck": true,
     "sourceMap": true,
     "outDir": "dist",
     "types": ["vite/client"]
