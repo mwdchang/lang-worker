@@ -2,12 +2,16 @@ import PythonWorker from './python-worker?worker&inline';
 
 export type Language = 'python';
 
+export type WorkerStatus = 'loading-runtime' | 'loading-packages' | 'ready';
+
 export interface LangWorkerOptions {
   packages?: string[];
+  onStatus?: (status: WorkerStatus) => void;
 }
 
 export class LangWorker {
   worker: Promise<Worker>;
+  ready: Promise<void>;
 
   /**
    * Language worker wrapper
@@ -24,7 +28,10 @@ export class LangWorker {
       }
 
       w.onmessage = (event: MessageEvent) => {
-        if (event.data?.type === 'initialized') {
+        if (event.data?.type === 'status') {
+          options.onStatus?.(event.data.status);
+        } else if (event.data?.type === 'initialized') {
+          options.onStatus?.('ready');
           resolve(w);
         } else if (event.data?.type === 'error') {
           reject(new Error(event.data.error));
@@ -43,9 +50,11 @@ export class LangWorker {
         packages: options.packages ?? []
       });
     });
+
+    this.ready = this.worker.then(() => undefined);
   }
 
-  async runCode(code: string): Promise<string | null> {
+  async runCode(code: string, params?: Record<string, unknown>): Promise<string | null> {
     const w = await this.worker;
 
     return new Promise<string | null>((resolve, reject) => {
@@ -63,7 +72,7 @@ export class LangWorker {
         reject(new Error(event.message || 'Worker execution error'));
       };
 
-      w.postMessage({ type: 'run', code });
+      w.postMessage({ type: 'run', code, params });
     });
   }
 }

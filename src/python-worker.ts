@@ -6,22 +6,31 @@ const pyodidePromise = loadPyodide({
 });
 
 self.onmessage = async (event: MessageEvent) => {
-  const { type, packages, code } = event.data ?? {};
+  const { type, packages, code, params } = event.data ?? {};
 
   try {
-    const pyodide = await pyodidePromise;
-
     if (type === 'init') {
+      self.postMessage({ type: 'status', status: 'loading-runtime' });
+      const pyodide = await pyodidePromise;
+
       if (Array.isArray(packages) && packages.length > 0) {
+        self.postMessage({ type: 'status', status: 'loading-packages' });
         await pyodide.loadPackage(packages);
       }
+
       self.postMessage({ type: 'initialized' });
     } else if (type === 'run') {
-      const result = pyodide.runPython(code);
-      self.postMessage({
-        type: 'result',
-        result: result != null ? result.toString() : null
-      });
+      const pyodide = await pyodidePromise;
+      const globals = params ? pyodide.toPy(params) : undefined;
+      try {
+        const result = pyodide.runPython(code, globals ? { globals } : undefined);
+        self.postMessage({
+          type: 'result',
+          result: result != null ? result.toString() : null
+        });
+      } finally {
+        globals?.destroy();
+      }
     }
   } catch (error) {
     self.postMessage({
