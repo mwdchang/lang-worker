@@ -4,7 +4,12 @@ import path from 'path';
 export default defineConfig({
   base: './',
   worker: {
-    format: 'es'
+    format: 'es',
+    rolldownOptions: {
+      output: {
+        codeSplitting: false
+      }
+    }
   },
   build: {
     outDir: 'dist/demo',
