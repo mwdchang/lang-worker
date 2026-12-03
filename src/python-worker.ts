@@ -1,25 +1,34 @@
 import { loadPyodide, version } from 'pyodide';
 
 // See https://github.com/pyodide/pyodide/releases
-const pyodide = await loadPyodide({
+const pyodidePromise = loadPyodide({
   indexURL: `https://cdn.jsdelivr.net/pyodide/v${version}/full`
 });
-await pyodide.loadPackage(['sympy', 'numpy', 'pandas']);
-self.postMessage('initialized');
 
-self.onmessage = async (event: any) => {
-  const result = pyodide.runPython(event.data);
-  if (result != null) {
-    self.postMessage(result.toString());
-  } else {
-    self.postMessage(null);
+self.onmessage = async (event: MessageEvent) => {
+  const { type, packages, code } = event.data ?? {};
+
+  try {
+    const pyodide = await pyodidePromise;
+
+    if (type === 'init') {
+      if (Array.isArray(packages) && packages.length > 0) {
+        await pyodide.loadPackage(packages);
+      }
+      self.postMessage({ type: 'initialized' });
+    } else if (type === 'run') {
+      const result = pyodide.runPython(code);
+      self.postMessage({
+        type: 'result',
+        result: result != null ? result.toString() : null
+      });
+    }
+  } catch (error) {
+    self.postMessage({
+      type: 'error',
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
-}
-export { }
+};
 
-// Pyodide is now ready to use...
-// console.log(pyodide.runPython(`
-//   import sys
-//   sys.version
-// `));
-
+export { };

@@ -1,8 +1,10 @@
 ## Lang-Worker
-Simple experiment/scaffolding for running other programming languages (python, ruby) directly in the web browser in webworker threads.
+Simple experiment/scaffolding for running other programming languages (python) directly in the web browser in webworker threads.
 
 ```js
-const pythonWorker = new LangWorker('python');
+const pythonWorker = new LangWorker('python', {
+  packages: ['numpy', 'sympy', 'pandas']
+});
 const pythonCode = `
 def fib(n):
     a, b = 0, 1

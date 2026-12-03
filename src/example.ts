@@ -2,14 +2,12 @@ import { LangWorker } from "./main";
 
 // Initialize workers (optional, depending on how you want to handle them)
 const workers: Record<string, LangWorker> = {
-    python: new LangWorker('python'),
-    ruby: new LangWorker('ruby')
+    python: new LangWorker('python')
 };
 
 const DEFAULT_CODE: Record<string, string> = {
     // python: 'def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\nprint(f"Fibonacci(10) is {fib(10)}")',
-    python: 'def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\nfib(10)',
-    ruby: 'def fib(n)\n  a, b = 0, 1\n  n.times { a, b = b, a + b }\n  a\nend\n\nfib(10)'
+    python: 'def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\nfib(10)'
 };
 
 /**
